@@ -1,7 +1,7 @@
-# Intel Arc Pro B60 – Einrichtung unter Ubuntu 26.04 (Resolute Raccoon)
+# Intel Arc Pro B60 – Einrichtung unter Ubuntu 24.04 (Noble)
 
 Diese Anleitung beschreibt die vollständige Einrichtung einer Intel Arc Pro B60 GPU
-(Battlemage / Xe2-Architektur) unter Ubuntu 26.04 LTS, inklusive OpenCL/Level-Zero-Treiber,
+(Battlemage / Xe2-Architektur) unter Ubuntu 24.04 LTS, inklusive OpenCL/Level-Zero-Treiber,
 GPU-Monitoring und Steam-Gaming-Setup.
 
 ---
@@ -20,31 +20,27 @@ GPU-Monitoring und Steam-Gaming-Setup.
 
 ## 1. Voraussetzungen
 
-- Ubuntu 26.04 LTS (Resolute Raccoon), 64-Bit
+- Ubuntu 24.04 LTS (Noble Numbat), 64-Bit
 - Intel Arc Pro B60 GPU installiert (PCIe)
 - Internetverbindung
 - Benutzer mit `sudo`-Rechten
 
-Ubuntu 26.04 LTS wird mit Kernel 6.14+ ausgeliefert – Xe2/Battlemage-Unterstützung ist damit
-bereits im GA-Kernel enthalten. HWE ist nur bei sehr alten Installationen erforderlich.
-
-Kernel-Version prüfen:
+Kernel-Version prüfen (Minimum: 6.8, empfohlen: 6.11+ für vollständige Xe2/Battlemage-Unterstützung):
 
 ```bash
 uname -r
 ```
 
-System aktualisieren:
+Aktuelle Kernel-Version anzeigen und ggf. aktualisieren:
 
 ```bash
 sudo apt update && sudo apt upgrade -y
 ```
 
-Falls die Kernel-Version dennoch unter 6.8 liegt (z.B. bei Upgrade-Pfad von 24.04), den
-HWE-Kernel installieren:
+Für bessere B60-Unterstützung den HWE-Kernel installieren (Ubuntu 24.04):
 
 ```bash
-sudo apt install linux-generic-hwe-26.04
+sudo apt install linux-generic-hwe-24.04
 sudo reboot
 ```
 
@@ -55,12 +51,6 @@ sudo reboot
 Das Script [`drivers.sh`](drivers.sh) richtet das offizielle Intel GPU-Repository ein und installiert
 alle notwendigen Treiber- und Laufzeit-Pakete.
 
-> **Hinweis zu Ubuntu 26.04:** Prüfe vorab auf der
-> [Intel GPU Repository-Seite](https://dgpu-docs.intel.com/driver/client/overview.html),
-> ob der `resolute-raccoon`-Stack bereits verfügbar ist. Falls Intel noch keinen dedizierten
-> Stack für 26.04 veröffentlicht hat, kann übergangsweise der `noble`-Stack verwendet werden –
-> die Pakete sind ABI-kompatibel.
-
 ### Schritte im Detail
 
 #### 2.1 Alte Repositories entfernen
@@ -69,7 +59,6 @@ Bestehende, möglicherweise fehlerhafte Intel-GPU-Quellen werden zuerst bereinig
 
 ```bash
 sudo rm -f /etc/apt/sources.list.d/intel-graphics.list
-sudo rm -f /etc/apt/sources.list.d/intel-gpu-resolute-raccoon.list
 sudo rm -f /etc/apt/sources.list.d/intel-gpu-noble.list
 ```
 
@@ -84,22 +73,12 @@ sudo chmod 644 /usr/share/keyrings/intel-graphics.gpg
 
 #### 2.3 Intel GPU-Repository (Unified Stack) hinzufügen
 
-Der "unified" Stack ist für die Battlemage/Xe2-Architektur optimiert.
-
-**Option A – Resolute-Raccoon-Stack (sobald verfügbar):**
-
-```bash
-echo "deb [arch=amd64,i386 signed-by=/usr/share/keyrings/intel-graphics.gpg] \
-  https://repositories.intel.com/gpu/ubuntu resolute-raccoon/lts/2350 unified" | \
-  sudo tee /etc/apt/sources.list.d/intel-gpu-resolute-raccoon.list
-```
-
-**Option B – Noble-Stack als Fallback (ABI-kompatibel mit 26.04):**
+Der "unified" Stack ist für die Battlemage/Xe2-Architektur optimiert:
 
 ```bash
 echo "deb [arch=amd64,i386 signed-by=/usr/share/keyrings/intel-graphics.gpg] \
   https://repositories.intel.com/gpu/ubuntu noble/lts/2350 unified" | \
-  sudo tee /etc/apt/sources.list.d/intel-gpu-resolute-raccoon.list
+  sudo tee /etc/apt/sources.list.d/intel-gpu-noble.list
 ```
 
 #### 2.4 OneAPI-Repository hinzufügen (optional)
@@ -189,8 +168,8 @@ sudo reboot
 ## 3. Compute-Runtime manuell installieren (NEO)
 
 Falls die Repository-Version veraltet ist oder Probleme auftreten, kann die Intel Compute-Runtime
-direkt von GitHub installiert werden. Das Script [`neo.sh`](neo.sh) enthält die entsprechenden
-Befehle.
+direkt von GitHub installiert werden. Das Script [`neo.sh`](../oneapi/neo.sh) enthält die entsprechenden
+Befehle. Ausführliche Beschreibung: [oneapi/openapi.md](../oneapi/openapi.md).
 
 > **Wann nötig?** Bei neuen GPU-Generationen wie Battlemage dauert es oft, bis die Repository-Pakete
 > aktuell sind. Manuelle Installation bietet immer die neueste Version.
@@ -252,15 +231,8 @@ sudo apt install -f
 
 ## 4. GPU-Monitoring mit nvtop
 
-`nvtop` ist ein interaktiver GPU-Monitor ähnlich `htop`. Das Script [`nvtop.sh`](nvtop.sh) baut
-`nvtop` aus dem Quellcode mit Intel-GPU-Unterstützung.
-
-> **Hinweis zu Ubuntu 26.04:** Prüfe zuerst, ob `nvtop` mit Intel-Unterstützung bereits in den
-> offiziellen Ubuntu-Paketquellen enthalten ist:
-> ```bash
-> apt show nvtop
-> ```
-> Falls ja, genügt `sudo apt install nvtop` – der manuelle Build entfällt dann.
+`nvtop` ist ein interaktiver GPU-Monitor ähnlich `htop`. Das Script [`nvtop.sh`](../nvtop/nvtop.sh) baut
+`nvtop` aus dem Quellcode mit Intel-GPU-Unterstützung. Ausführliche Beschreibung: [nvtop/nvtop.md](../nvtop/nvtop.md).
 
 ### Abhängigkeiten installieren
 
@@ -304,8 +276,8 @@ sudo intel_gpu_top
 
 ## 5. Steam via Flatpak einrichten
 
-Das Script [`steam.sh`](steam.sh) installiert Steam als Flatpak-Anwendung mit einem eigenen
-Speicherverzeichnis für Spiele.
+Das Script [`steam.sh`](../steam/steam.sh) installiert Steam als Flatpak-Anwendung mit einem eigenen
+Speicherverzeichnis für Spiele. Ausführliche Beschreibung: [steam/steam.md](../steam/steam.md).
 
 ### 5.1 Spieleverzeichnis anlegen
 
@@ -432,7 +404,6 @@ sudo intel_gpu_top
 | `clinfo` zeigt keine Intel-Plattform | Neustart prüfen; Benutzer in Gruppe `render` (`groups` prüfen) |
 | `Permission denied` auf `/dev/dri/renderD128` | `sudo usermod -aG render $USER` und neu anmelden |
 | Treiber-Paketkonflikt bei `dpkg -i` | `sudo apt install -f` ausführen |
-| Intel GPU-Repository nicht gefunden (404) | Noble-Stack als Fallback verwenden (siehe [Abschnitt 2.3](#23-intel-gpu-repository-unified-stack-hinzufügen)) |
 | Steam startet nicht | `flatpak run com.valvesoftware.Steam` im Terminal starten, Fehlerausgabe prüfen |
 | Niedrige Gaming-Performance | Mesa-Version prüfen (`glxinfo \| grep version`); ggf. neuere Mesa-PPA einbinden |
 

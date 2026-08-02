@@ -7,17 +7,17 @@ Dieses Repository enthält Skripte und Anleitungen zur vollständigen Einrichtun
 
 | Version | Anleitung |
 |---------|-----------|
-| Ubuntu 24.04 LTS (Noble Numbat) | [intel-arc-noble.md](intel-arc-noble.md) |
-| Ubuntu 26.04 LTS (Resolute Raccoon) | [intel-arc-resolute-raccoon.md](intel-arc-resolute-raccoon.md) |
+| Ubuntu 24.04 LTS (Noble Numbat) | [drivers/intel-arc-noble.md](drivers/intel-arc-noble.md) |
+| Ubuntu 26.04 LTS (Resolute Raccoon) | [drivers/intel-arc-resolute-raccoon.md](drivers/intel-arc-resolute-raccoon.md) |
 
 ## Skripte
 
-| Skript | Funktion |
-|--------|----------|
-| [`drivers.sh`](drivers.sh) | Intel GPU-Repository (Noble/unified Stack) einrichten und Treiber installieren |
-| [`neo.sh`](neo.sh) | Intel Compute-Runtime (NEO) manuell von GitHub installieren – für neuere Versionen als im Repo verfügbar |
-| [`nvtop.sh`](nvtop.sh) | `nvtop` aus dem Quellcode bauen mit Intel-GPU-Unterstützung |
-| [`steam.sh`](steam.sh) | Steam via Flatpak installieren mit eigenem Spieleverzeichnis unter `/data/steam` |
+| Skript | Anleitung | Funktion |
+|--------|-----------|----------|
+| [`drivers/drivers.sh`](drivers/drivers.sh) | siehe Ubuntu-Versionen oben | Intel GPU-Repository (Noble/unified Stack) einrichten und Treiber installieren |
+| [`oneapi/neo.sh`](oneapi/neo.sh) | [oneapi/openapi.md](oneapi/openapi.md) | Intel Compute-Runtime (NEO) manuell von GitHub installieren – für neuere Versionen als im Repo verfügbar |
+| [`nvtop/nvtop.sh`](nvtop/nvtop.sh) | [nvtop/nvtop.md](nvtop/nvtop.md) | `nvtop` aus dem Quellcode bauen mit Intel-GPU-Unterstützung |
+| [`steam/steam.sh`](steam/steam.sh) | [steam/steam.md](steam/steam.md) | Steam via Flatpak installieren mit eigenem Spieleverzeichnis unter `/data/steam` |
 
 ## Was die Anleitungen abdecken
 
@@ -27,21 +27,6 @@ Dieses Repository enthält Skripte und Anleitungen zur vollständigen Einrichtun
 - **Steam / Gaming** – Flatpak-Installation, Proton/Steam Play, Startoptionen für Intel Arc
 - **Verifikation** – `clinfo`, `sycl-ls`, `vainfo`, `glxinfo` zur Funktionsprüfung
 - **LLM-Inferenz** – Intel `llm-scaler` Framework für LLM-Ausführung auf der B60 via Level Zero/SYCL
-
-## Schnellstart (Ubuntu 24.04)
-
-```bash
-# 1. Treiber installieren
-chmod +x drivers.sh
-./drivers.sh
-sudo reboot
-
-# 2. Installation prüfen
-clinfo -l
-
-# 3. GPU-Monitoring starten
-nvtop
-```
 
 ## Voraussetzungen
 

@@ -1,5 +1,7 @@
 # Fix: Unsloth Studio erkennt Intel Arc Pro B60 nicht (rechnet auf CPU)
 
+**Kurzfassung:** Unsloth Studio installiert standardmäßig eine reine CPU-Version von PyTorch, weil Intel-GPUs nicht automatisch erkannt werden. Außerdem fehlte auf OS-Ebene der Level-Zero-Loader `libze1`, ohne den PyTorch die XPU nicht findet. Gelöst wird das mit `sudo apt install libze1` (plus Intel Compute-Runtime) und einem Studio-Update mit `UNSLOTH_TORCH_INDEX_FAMILY=xpu`, das die XPU-Variante von PyTorch installiert. Danach liefert `torch.xpu.is_available()` `True` und Studio rechnet auf der Arc Pro B60.
+
 ## Root Cause
 
 Die GPU wird vom System korrekt erkannt, das Problem liegt komplett bei Unsloth Desktop / Studio:

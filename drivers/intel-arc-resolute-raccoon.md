@@ -81,11 +81,11 @@ nach einem `sudo apt update` an der Endung `~24.04` in der Version:
 apt list --installed 2>/dev/null | grep '~24.04'
 ```
 
-Diese Pakete entfernen und die Treiber aus Abschnitt 2.5 neu installieren.
+Entferne diese Pakete und installiere danach die Treiber aus Abschnitt 2.5 neu.
 
 #### 2.2 GPG-Schlüssel importieren
 
-Nur für Option A in Abschnitt 2.3 nötig.
+Den Schlüssel braucht nur Option A aus Abschnitt 2.3.
 
 ```bash
 sudo mkdir -p /usr/share/keyrings
@@ -98,7 +98,7 @@ sudo chmod 644 /usr/share/keyrings/intel-graphics.gpg
 
 **Option A – Intel-Repository für resolute (sobald verfügbar):**
 
-Ob Intel den Stack anbietet, zeigt der HTTP-Status dieser Datei. Bei `200` ist er da:
+Ob Intel den Stack anbietet, zeigt der HTTP-Status dieser Datei. Liefert der Aufruf `200`, ist der Stack verfügbar:
 
 ```bash
 curl -s -o /dev/null -w "%{http_code}\n" \
@@ -113,14 +113,14 @@ echo "deb [arch=amd64,i386 signed-by=/usr/share/keyrings/intel-graphics.gpg] \
 
 **Option B – Pakete aus dem Ubuntu-Archiv (Standard, solange es kein Intel-Repository gibt):**
 
-Kein zusätzliches Repository einbinden und Abschnitt 2.2 überspringen. Die Pakete aus Abschnitt 2.5
-kommen dann aus `universe` und `multiverse`. Vorher prüfen, ob beide Komponenten aktiv sind:
+Hier bindest du kein zusätzliches Repository ein und überspringst Abschnitt 2.2. Die Pakete aus Abschnitt 2.5
+kommen dann aus `universe` und `multiverse`. Prüfe vorher, ob beide Komponenten aktiv sind:
 
 ```bash
 apt-cache policy intel-opencl-icd intel-media-va-driver-non-free
 ```
 
-Zeigt einer der Einträge keinen Installationskandidaten, die fehlende Komponente aktivieren:
+Zeigt einer der Einträge keinen Installationskandidaten, aktiviere die fehlende Komponente:
 
 ```bash
 sudo add-apt-repository universe

@@ -1,9 +1,13 @@
 #!/bin/bash
+set -euo pipefail
+
+# curl wird für die Downloads gebraucht (auf Minimal-Installationen nicht immer vorhanden)
+command -v curl >/dev/null || sudo apt install -y curl
 
 # Ubuntu-Codename ermitteln
-UBUNTU_CODENAME=$(. /etc/os-release 2>/dev/null && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")
+UBUNTU_CODENAME=$(. /etc/os-release 2>/dev/null && echo "${UBUNTU_CODENAME:-${VERSION_CODENAME:-}}" || true)
 if [ -z "$UBUNTU_CODENAME" ]; then
-    UBUNTU_CODENAME=$(lsb_release -cs 2>/dev/null)
+    UBUNTU_CODENAME=$(lsb_release -cs 2>/dev/null || true)
 fi
 if [ -z "$UBUNTU_CODENAME" ]; then
     echo "FEHLER: Ubuntu-Version konnte nicht ermittelt werden." >&2
@@ -50,7 +54,7 @@ esac
 # 3. Intel GPU Repository einrichten (nur wenn eines verwendet wird)
 if [ -n "$REPO_CODENAME" ]; then
     sudo mkdir -p /usr/share/keyrings
-    wget -qO - https://repositories.intel.com/gpu/intel-graphics.key | \
+    curl -fsSL https://repositories.intel.com/gpu/intel-graphics.key | \
         sudo gpg --dearmor --yes --output /usr/share/keyrings/intel-graphics.gpg
     sudo chmod 644 /usr/share/keyrings/intel-graphics.gpg
 
@@ -59,7 +63,7 @@ if [ -n "$REPO_CODENAME" ]; then
 fi
 
 # 4. OneAPI Repository hinzufügen
-wget -O- https://apt.repos.intel.com/intel-gpg-keys/GPG-PUB-KEY-INTEL-SW-PRODUCTS.PUB | \
+curl -fsSL https://apt.repos.intel.com/intel-gpg-keys/GPG-PUB-KEY-INTEL-SW-PRODUCTS.PUB | \
     gpg --dearmor | sudo tee /usr/share/keyrings/oneapi-archive-keyring.gpg > /dev/null
 echo "deb [signed-by=/usr/share/keyrings/oneapi-archive-keyring.gpg] https://apt.repos.intel.com/oneapi all main" | \
     sudo tee /etc/apt/sources.list.d/oneAPI.list
@@ -82,8 +86,8 @@ sudo apt install -y \
 sudo apt install -y intel-oneapi-compiler-dpcpp-cpp intel-oneapi-mkl
 
 # 8. Benutzer zur Gruppe 'render' hinzufügen (Wichtig für Zugriff ohne sudo)
-sudo usermod -aG render $USER
-sudo usermod -aG video $USER
+sudo usermod -aG render "$USER"
+sudo usermod -aG video "$USER"
 
 echo "-----------------------------------------------------------"
 echo "Installation abgeschlossen!"

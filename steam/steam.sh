@@ -1,7 +1,8 @@
 #!/bin/bash
+set -euo pipefail
 
-sudo mkdir /data/steam
-sudo chown -R $USER:$USER /data/steam
+sudo mkdir -p /data/steam
+sudo chown -R "$USER:$USER" /data/steam
 sudo apt install flatpak
 flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
 flatpak install flathub com.valvesoftware.Steam

@@ -13,15 +13,16 @@ vom Standard-Flatpak-Datenordner liegt (z.B. auf einer separaten SSD/HDD). Das S
 ## Was das Script macht
 
 1. Legt das Spieleverzeichnis `/data/steam` an und übergibt es dem aktuellen Benutzer
-2. Installiert `flatpak`
+2. Installiert `flatpak` und `steam-devices` (udev-Regeln für Controller, VR-Headsets und andere
+   Steam-Hardware)
 3. Fügt das Flathub-Repository hinzu (`flatpak remote-add`)
 4. Installiert Steam über Flathub (`com.valvesoftware.Steam`)
 5. Gewährt der Steam-Flatpak-Sandbox Zugriff auf `/data/steam`
    (`flatpak override --filesystem=/data/steam`)
-6. Installiert `steam-devices` für udev-Regeln (Controller, VR-Headsets, sonstige Steam-Hardware)
 
-> `/data/steam` ist im Script fest hinterlegt – bei Bedarf vor der Ausführung an den
-> gewünschten Pfad anpassen.
+Das Script läuft ohne Rückfragen durch und lässt sich mehrfach ausführen.
+
+> Der Pfad steht oben im Script in `STEAM_DIR`. Bei Bedarf vor der Ausführung anpassen.
 
 ## Installation
 

@@ -52,14 +52,14 @@ sudo reboot
 
 ## 2. Intel GPU-Treiber installieren
 
-Das Script [`drivers.sh`](drivers.sh) richtet das offizielle Intel GPU-Repository ein und installiert
-alle notwendigen Treiber- und Laufzeit-Pakete.
+Das Script [`drivers.sh`](drivers.sh) installiert alle notwendigen Treiber- und Laufzeit-Pakete.
 
-> **Hinweis zu Ubuntu 26.04:** Prüfe vorab auf der
-> [Intel GPU Repository-Seite](https://dgpu-docs.intel.com/driver/client/overview.html),
-> ob der `resolute-raccoon`-Stack bereits verfügbar ist. Falls Intel noch keinen dedizierten
-> Stack für 26.04 veröffentlicht hat, kann übergangsweise der `noble`-Stack verwendet werden –
-> die Pakete sind ABI-kompatibel.
+> **Hinweis zu Ubuntu 26.04:** Ubuntu 26.04 bringt `intel-opencl-icd`, `libze-intel-gpu1`, `libze1`,
+> `libigdgmm12` und `intel-media-va-driver-non-free` selbst mit (`universe`/`multiverse`). Ein
+> Intel-GPU-Repository ist dafür nicht nötig. `drivers.sh` bindet das Intel-Repository nur ein, wenn
+> Intel einen eigenen Stack für `resolute` anbietet. Das Repository für 24.04 (`noble`) wird auf
+> 26.04 nicht verwendet, weil apt sonst Pakete beider Releases mischt. Stand November 2026 gibt es
+> kein Intel-Repository für `resolute`.
 
 ### Schritte im Detail
 
@@ -69,11 +69,23 @@ Bestehende, möglicherweise fehlerhafte Intel-GPU-Quellen werden zuerst bereinig
 
 ```bash
 sudo rm -f /etc/apt/sources.list.d/intel-graphics.list
+sudo rm -f /etc/apt/sources.list.d/intel-gpu-resolute.list
 sudo rm -f /etc/apt/sources.list.d/intel-gpu-resolute-raccoon.list
 sudo rm -f /etc/apt/sources.list.d/intel-gpu-noble.list
 ```
 
+Wer das Noble-Repository auf 26.04 schon eingebunden hatte, findet die daraus installierten Pakete
+nach einem `sudo apt update` an der Endung `~24.04` in der Version:
+
+```bash
+apt list --installed 2>/dev/null | grep '~24.04'
+```
+
+Diese Pakete entfernen und die Treiber aus Abschnitt 2.5 neu installieren.
+
 #### 2.2 GPG-Schlüssel importieren
+
+Nur für Option A in Abschnitt 2.3 nötig.
 
 ```bash
 sudo mkdir -p /usr/share/keyrings
@@ -82,24 +94,37 @@ wget -qO - https://repositories.intel.com/gpu/intel-graphics.key | \
 sudo chmod 644 /usr/share/keyrings/intel-graphics.gpg
 ```
 
-#### 2.3 Intel GPU-Repository (Unified Stack) hinzufügen
+#### 2.3 Paketquelle für die GPU-Treiber wählen
 
-Der "unified" Stack ist für die Battlemage/Xe2-Architektur optimiert.
+**Option A – Intel-Repository für resolute (sobald verfügbar):**
 
-**Option A – Resolute-Raccoon-Stack (sobald verfügbar):**
+Ob Intel den Stack anbietet, zeigt der HTTP-Status dieser Datei. Bei `200` ist er da:
 
 ```bash
-echo "deb [arch=amd64,i386 signed-by=/usr/share/keyrings/intel-graphics.gpg] \
-  https://repositories.intel.com/gpu/ubuntu resolute-raccoon/lts/2350 unified" | \
-  sudo tee /etc/apt/sources.list.d/intel-gpu-resolute-raccoon.list
+curl -s -o /dev/null -w "%{http_code}\n" \
+  https://repositories.intel.com/gpu/ubuntu/dists/resolute/unified/binary-amd64/Packages
 ```
 
-**Option B – Noble-Stack als Fallback (ABI-kompatibel mit 26.04):**
-
 ```bash
 echo "deb [arch=amd64,i386 signed-by=/usr/share/keyrings/intel-graphics.gpg] \
-  https://repositories.intel.com/gpu/ubuntu noble/lts/2350 unified" | \
-  sudo tee /etc/apt/sources.list.d/intel-gpu-resolute-raccoon.list
+  https://repositories.intel.com/gpu/ubuntu resolute unified" | \
+  sudo tee /etc/apt/sources.list.d/intel-gpu-resolute.list
+```
+
+**Option B – Pakete aus dem Ubuntu-Archiv (Standard, solange es kein Intel-Repository gibt):**
+
+Kein zusätzliches Repository einbinden und Abschnitt 2.2 überspringen. Die Pakete aus Abschnitt 2.5
+kommen dann aus `universe` und `multiverse`. Vorher prüfen, ob beide Komponenten aktiv sind:
+
+```bash
+apt-cache policy intel-opencl-icd intel-media-va-driver-non-free
+```
+
+Zeigt einer der Einträge keinen Installationskandidaten, die fehlende Komponente aktivieren:
+
+```bash
+sudo add-apt-repository universe
+sudo add-apt-repository multiverse
 ```
 
 #### 2.4 OneAPI-Repository hinzufügen (optional)
@@ -432,7 +457,7 @@ sudo intel_gpu_top
 | `clinfo` zeigt keine Intel-Plattform | Neustart prüfen; Benutzer in Gruppe `render` (`groups` prüfen) |
 | `Permission denied` auf `/dev/dri/renderD128` | `sudo usermod -aG render $USER` und neu anmelden |
 | Treiber-Paketkonflikt bei `dpkg -i` | `sudo apt install -f` ausführen |
-| Intel GPU-Repository nicht gefunden (404) | Noble-Stack als Fallback verwenden (siehe [Abschnitt 2.3](#23-intel-gpu-repository-unified-stack-hinzufügen)) |
+| Intel GPU-Repository für `resolute` nicht gefunden (403/404) | Pakete aus dem Ubuntu-Archiv verwenden, kein Noble-Repository einbinden (siehe [Abschnitt 2.3](#23-paketquelle-für-die-gpu-treiber-wählen), Option B) |
 | Steam startet nicht | `flatpak run com.valvesoftware.Steam` im Terminal starten, Fehlerausgabe prüfen |
 | Niedrige Gaming-Performance | Mesa-Version prüfen (`glxinfo \| grep version`); ggf. neuere Mesa-PPA einbinden |
 

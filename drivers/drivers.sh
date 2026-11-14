@@ -94,7 +94,7 @@ echo "Installation abgeschlossen!"
 echo "  Ubuntu:    $UBUNTU_CODENAME"
 echo "  Intel-Repo: ${REPO_CODENAME:-keins (Ubuntu-Archiv)}"
 echo "WICHTIG: Starte deinen PC neu, damit alle Änderungen greifen."
-echo "Nach dem Neustart kannst du mit 'clinfo -l' testen."
+echo "Nach dem Neustart prüft drivers/verify.sh alle Stufen der Installation."
 echo "-----------------------------------------------------------"
 #source /opt/intel/oneapi/setvars.sh
 #sycl-ls

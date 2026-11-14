@@ -394,6 +394,17 @@ Diese kann pro Spiel unter **Eigenschaften → Startoptionen** gesetzt werden.
 
 ## 6. Verifikation & Fehlerbehebung
 
+### Alle Stufen auf einmal prüfen
+
+[`verify.sh`](verify.sh) prüft nacheinander den Kernel-Treiber `xe`, den Render-Node, die Gruppen `render`/`video`, OpenCL (`clinfo -l`), Level Zero, VA-API (`vainfo`) und optional PyTorch-XPU. Für jede Stufe gibt das Skript `OK` oder `FEHLT` aus, `--` steht für eine übersprungene Prüfung. Unter jedem `FEHLT` nennt eine weitere Zeile den Befehl oder Schritt, der das Problem behebt.
+
+```bash
+./drivers/verify.sh
+./drivers/verify.sh --python ~/.unsloth/studio/unsloth_studio/bin/python   # mit PyTorch-XPU
+```
+
+Ohne OneAPI prüft das Skript bei Level Zero nur, ob die Bibliotheken aus `libze1` und `libze-intel-gpu1` vorhanden sind. Mit OneAPI fragt es das Gerät über `sycl-ls` ab. Schlägt eine Stufe fehl, endet das Skript mit Exit-Code `1`.
+
 ### OpenCL prüfen
 
 ```bash

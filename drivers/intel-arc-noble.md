@@ -73,13 +73,30 @@ sudo chmod 644 /usr/share/keyrings/intel-graphics.gpg
 
 #### 2.3 Intel GPU-Repository (Unified Stack) hinzufügen
 
-Der "unified" Stack ist für die Battlemage/Xe2-Architektur optimiert:
+Dieselbe Zeile wie in `drivers.sh`:
 
 ```bash
 echo "deb [arch=amd64,i386 signed-by=/usr/share/keyrings/intel-graphics.gpg] \
-  https://repositories.intel.com/gpu/ubuntu noble/lts/2350 unified" | \
+  https://repositories.intel.com/gpu/ubuntu noble unified" | \
   sudo tee /etc/apt/sources.list.d/intel-gpu-noble.list
 ```
+
+> **Alternative: Kobuk-PPA.** Intels aktuelle Installationsanleitung für Client-GPUs
+> ([dgpu-docs.intel.com](https://dgpu-docs.intel.com/legacy/installation-guides/installing-packages-from-the-intel-ppa.html))
+> nennt für 24.04 nur noch die PPA `ppa:kobuk-team/intel-graphics`. Sie hat einen deutlich neueren
+> Paketstand: Im November 2026 liefert sie compute-runtime 26.40, das Repository `noble unified`
+> endet bei 25.18 von Mitte 2025. Die PPA setzt den HWE-Kernel voraus (Standard bei Ubuntu Desktop
+> 24.04). Wer sie nutzt, lässt die Schritte 2.2 und 2.3 weg und bindet keine der beiden Quellen
+> parallel ein:
+>
+> ```bash
+> sudo rm -f /etc/apt/sources.list.d/intel-gpu-noble.list
+> sudo apt-get install -y software-properties-common
+> sudo add-apt-repository -y ppa:kobuk-team/intel-graphics
+> ```
+>
+> Danach weiter mit Schritt 2.4 bzw. 2.5. Die Paketliste bleibt gleich: Treiber, Level Zero und
+> Media-Treiber kommen aus der PPA, `clinfo`, `intel-gpu-tools` und `mesa-utils` aus dem Ubuntu-Archiv.
 
 #### 2.4 OneAPI-Repository hinzufügen (optional)
 
@@ -339,6 +356,17 @@ Diese kann pro Spiel unter **Eigenschaften → Startoptionen** gesetzt werden.
 ---
 
 ## 6. Verifikation & Fehlerbehebung
+
+### Alle Stufen auf einmal prüfen
+
+[`verify.sh`](verify.sh) prüft nacheinander den Kernel-Treiber `xe`, den Render-Node, die Gruppen `render`/`video`, OpenCL (`clinfo -l`), Level Zero, VA-API (`vainfo`) und optional PyTorch-XPU. Für jede Stufe gibt das Skript `OK` oder `FEHLT` aus, `--` steht für eine übersprungene Prüfung. Unter jedem `FEHLT` nennt eine weitere Zeile den Befehl oder Schritt, der das Problem behebt.
+
+```bash
+./drivers/verify.sh
+./drivers/verify.sh --python ~/.unsloth/studio/unsloth_studio/bin/python   # mit PyTorch-XPU
+```
+
+Ohne OneAPI prüft das Skript bei Level Zero nur, ob die Bibliotheken aus `libze1` und `libze-intel-gpu1` vorhanden sind. Mit OneAPI fragt es das Gerät über `sycl-ls` ab. Schlägt eine Stufe fehl, endet das Skript mit Exit-Code `1`.
 
 ### OpenCL prüfen
 

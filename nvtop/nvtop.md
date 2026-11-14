@@ -28,8 +28,7 @@ Auf Ubuntu 24.04 (oder mit `NVTOP_FROM_SOURCE=1`) baut es aus dem Quellcode:
 4. Baut `nvtop` mit allen verfügbaren CPU-Kernen
 5. Installiert die Binary nach `/usr/local/bin`
 
-Das Script lässt sich mehrfach ausführen. Für eine neuere nvtop-Version `NVTOP_VERSION` oben im
-Script anpassen.
+Das Script lässt sich mehrfach ausführen. Die nvtop-Version steht oben im Script in `NVTOP_VERSION`.
 
 ## Installation
 

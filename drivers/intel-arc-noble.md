@@ -14,7 +14,7 @@ GPU-Monitoring und Steam-Gaming-Setup.
 4. [GPU-Monitoring mit nvtop](#4-gpu-monitoring-mit-nvtop)
 5. [Steam via Flatpak einrichten](#5-steam-via-flatpak-einrichten)
 6. [Verifikation & Fehlerbehebung](#6-verifikation--fehlerbehebung)
-7. [LLM Scaler – LLM-Inferenz auf der iGPU](#7-llm-scaler--llm-inferenz-auf-der-igpu)
+7. [LLM Scaler – LLM-Inferenz auf der B60](#7-llm-scaler--llm-inferenz-auf-der-b60)
 
 ---
 
@@ -84,8 +84,8 @@ echo "deb [arch=amd64,i386 signed-by=/usr/share/keyrings/intel-graphics.gpg] \
 #### 2.4 OneAPI-Repository hinzufügen (optional)
 
 > **Wann nötig?** Das OneAPI-Repository wird nur benötigt, wenn du SYCL/DPC++-Entwicklung betreiben
-> oder Intel-optimierte Bibliotheken (MKL, oneDNN) nutzen möchtest – z.B. für KI/ML-Workloads,
-> OpenVINO oder das LLM Scaler Framework (siehe [Abschnitt 7](#7-llm-scaler--llm-inferenz-auf-der-igpu)).
+> oder Intel-optimierte Bibliotheken (MKL, oneDNN) nutzen möchtest – z.B. für KI/ML-Workloads
+> oder OpenVINO. Der LLM-Scaler-Container aus [Abschnitt 7](#7-llm-scaler--llm-inferenz-auf-der-b60) braucht es nicht.
 > Für reines Gaming oder OpenCL-Nutzung ist dieses Repository nicht erforderlich.
 
 ```bash
@@ -231,8 +231,9 @@ sudo apt install -f
 
 ## 4. GPU-Monitoring mit nvtop
 
-`nvtop` ist ein interaktiver GPU-Monitor ähnlich `htop`. Das Script [`nvtop.sh`](../nvtop/nvtop.sh) baut
-`nvtop` aus dem Quellcode mit Intel-GPU-Unterstützung. Ausführliche Beschreibung: [nvtop/nvtop.md](../nvtop/nvtop.md).
+`nvtop` ist ein interaktiver GPU-Monitor ähnlich `htop`. Das Ubuntu-Paket von 24.04 (3.0.2) kann den
+Treiber `xe` der B60 noch nicht auslesen, das kann `nvtop` erst ab 3.2.0. Das Script
+[`nvtop.sh`](../nvtop/nvtop.sh) baut deshalb ein festes Release aus dem Quellcode. Ausführliche Beschreibung: [nvtop/nvtop.md](../nvtop/nvtop.md).
 
 ### Abhängigkeiten installieren
 
@@ -249,13 +250,14 @@ sudo apt install -y \
 ### Aus Quellcode bauen und installieren
 
 ```bash
-git clone https://github.com/Syllo/nvtop.git
-cd nvtop/
-mkdir -p build && cd build
-cmake .. -DENABLE_INTEL=ON -DENABLE_NVIDIA=OFF -DENABLE_AMDGPU=OFF
-make -j$(nproc)
-sudo make install
+git clone --branch 3.4.0 --depth 1 https://github.com/Syllo/nvtop.git nvtop-3.4.0
+cmake -S nvtop-3.4.0 -B nvtop-3.4.0/build -DENABLE_INTEL=ON -DENABLE_NVIDIA=OFF -DENABLE_AMDGPU=OFF
+cmake --build nvtop-3.4.0/build -j"$(nproc)"
+sudo cmake --install nvtop-3.4.0/build
 ```
+
+> Gebaut wird ein festes Release-Tag statt `master`. Neuere Releases stehen unter
+> <https://github.com/Syllo/nvtop/releases>.
 
 > Die Flags `-DENABLE_NVIDIA=OFF -DENABLE_AMDGPU=OFF` sind optional. Wenn keine anderen GPUs
 > verbaut sind, kann die Build-Zeit damit reduziert werden.
@@ -282,8 +284,8 @@ Speicherverzeichnis für Spiele. Ausführliche Beschreibung: [steam/steam.md](..
 ### 5.1 Spieleverzeichnis anlegen
 
 ```bash
-sudo mkdir /data/steam
-sudo chown -R $USER:$USER /data/steam
+sudo mkdir -p /data/steam
+sudo chown -R "$USER:$USER" /data/steam
 ```
 
 > `/data/steam` kann nach Bedarf angepasst werden, z.B. auf eine separate SSD/HDD.
@@ -291,9 +293,10 @@ sudo chown -R $USER:$USER /data/steam
 ### 5.2 Flatpak und Steam installieren
 
 ```bash
-sudo apt install flatpak
+sudo apt-get update
+sudo apt-get install -y flatpak
 flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-flatpak install flathub com.valvesoftware.Steam
+flatpak install -y flathub com.valvesoftware.Steam
 ```
 
 ### 5.3 Zugriff auf das Spieleverzeichnis gewähren
@@ -314,8 +317,7 @@ sudo flatpak override com.valvesoftware.Steam --nofilesystem=/data/steam
 ### 5.4 Steam-Geräteunterstützung installieren
 
 ```bash
-sudo apt update
-sudo apt install steam-devices
+sudo apt-get install -y steam-devices
 ```
 
 Das Paket `steam-devices` enthält udev-Regeln für Controller, VR-Headsets und andere Steam-Hardware.
@@ -417,44 +419,107 @@ Das Modul `xe` (für Xe2/Battlemage) oder `i915` sollte als Kernel-Treiber angez
 
 ---
 
-## 7. LLM Scaler – LLM-Inferenz auf der iGPU
+## 7. LLM Scaler – LLM-Inferenz auf der B60
 
-**[intel/llm-scaler](https://github.com/intel/llm-scaler)** ist ein von Intel entwickeltes Framework,
-das Large Language Models effizient auf Intel Arc GPUs ausführt – optimiert für die Xe2-Architektur
-(Battlemage) der B60.
+**[intel/llm-scaler](https://github.com/intel/llm-scaler)** ist eine von Intel angepasste Version
+von vLLM für Arc-Pro-Karten (B60, B70). Intel liefert sie als fertiges Container-Image
+`intel/llm-scaler-vllm` auf Docker Hub aus, eine Installation per `pip` aus dem Git-Repository ist
+nicht vorgesehen.
 
 ### Was es bietet
 
-- Inferenz von LLMs (z.B. LLaMA, Mistral, Qwen) direkt auf der Intel GPU via Level Zero / SYCL
-- Nutzung der B60-Speicherbandbreite (48 GB GDDR6) für große Modelle ohne CPU-Flaschenhals
-- Integration mit HuggingFace-Modellen und GGUF-Format
-- Optimierte Kernel für Intel Xe-Matrix Extensions (XMX / Tensor-Einheiten der B60)
+- vLLM-Server mit OpenAI-kompatibler API für Modelle von Hugging Face (z. B. Qwen, Llama, Gemma)
+- Quantisierung nach FP8 oder INT4 beim Laden sowie vorquantisierte Modelle (AWQ, GPTQ, FP8)
+- Tensor-Parallelität über mehrere GPUs, etwa auf Doppel-GPU-Karten mit zwei B60-Chips
+- ein zweites Image `intel/llm-scaler-omni` für ComfyUI-Workflows (Bild, Video, Audio)
+
+Eine B60 hat 24 GB GDDR6. Passen Gewichte und KV-Cache eines Modells nicht hinein, braucht es eine
+zweite GPU (`-tp=2`) oder eine stärkere Quantisierung.
 
 ### Voraussetzungen
 
-- OneAPI-Stack installiert (siehe [Abschnitt 2.4](#24-oneapi-repository-hinzufügen-optional))
-- Level Zero Laufzeit aktiv (`sycl-ls` zeigt die GPU)
+- Treiber aus [Abschnitt 2](#2-intel-gpu-treiber-installieren), `clinfo` zeigt die Karte
+- Docker Engine
+- Benutzer in den Gruppen `render` und `video` (siehe [Abschnitt 2.7](#27-benutzer-den-gpu-gruppen-hinzufügen))
 
-### Installation
+Das Image bringt Compute-Runtime, oneAPI und PyTorch selbst mit. Vom Host braucht der Container nur
+den Kernel-Treiber `xe` und die Gerätedateien unter `/dev/dri`, das oneAPI-Repository aus
+Abschnitt 2.4 ist dafür nicht nötig.
+
+> Intel testet llm-scaler auf einem frisch installierten Ubuntu 24.04.3 oder 24.04.4, das mit dem
+> Offline-Installer `multi-arc-bmg-offline-installer` (Kernel, Firmware, Treiber) eingerichtet
+> wurde. Der Installer ist für Benchmarks gedacht und setzt eine frische Installation voraus. Auf einem
+> System, das nach dieser Anleitung eingerichtet ist, den Installer nicht zusätzlich ausführen.
+
+### Image laden
+
+Intel rät vom Tag `latest` ab. Die aktuelle Version steht in der
+[Release-Liste](https://github.com/intel/llm-scaler/blob/main/Releases.md), im November 2026 ist
+das `0.26.0-b2`.
 
 ```bash
-git clone https://github.com/intel/llm-scaler.git
-cd llm-scaler
-pip install -e .
+LLM_SCALER_VERSION=0.26.0-b2
+docker pull intel/llm-scaler-vllm:${LLM_SCALER_VERSION}
 ```
 
-Umgebungsvariablen für OneAPI laden:
+### Container starten
+
+Modelle liegen auf dem Host unter `~/models` und erscheinen im Container unter `/llm/models`:
 
 ```bash
-source /opt/intel/oneapi/setvars.sh
+mkdir -p ~/models
+uvx --from huggingface_hub hf download deepseek-ai/DeepSeek-R1-Distill-Qwen-7B \
+    --local-dir ~/models/DeepSeek-R1-Distill-Qwen-7B
+
+docker run -td \
+    --name llm-scaler \
+    --net=host \
+    --device /dev/dri \
+    --shm-size=32g \
+    -v ~/models:/llm/models \
+    --entrypoint /bin/bash \
+    intel/llm-scaler-vllm:${LLM_SCALER_VERSION}
 ```
 
-### Nutzung (Beispiel)
+Das README von llm-scaler startet den Container zusätzlich mit `--privileged`. Damit sieht der
+Container alle Geräte des Hosts. Für den GPU-Zugriff reicht `--device /dev/dri`. Gibt es mit mehreren
+GPUs Probleme bei der Kommunikation zwischen den Karten (oneCCL, P2P), die Variante mit
+`--privileged` aus dem README verwenden.
+
+### Modell bereitstellen
 
 ```bash
-python run.py --model <modellpfad> --device gpu
+docker exec -it llm-scaler bash
+
+# im Container
+VLLM_WORKER_MULTIPROC_METHOD=spawn \
+vllm serve \
+    --model /llm/models/DeepSeek-R1-Distill-Qwen-7B \
+    --served-model-name DeepSeek-R1-Distill-Qwen-7B \
+    --dtype=float16 \
+    --enforce-eager \
+    --host 0.0.0.0 \
+    --port 8000 \
+    --trust-remote-code \
+    --gpu-memory-util=0.9 \
+    --max-model-len=8192 \
+    --block-size 64 \
+    --quantization fp8 \
+    -tp=1
 ```
 
-> Aktuelle Installations- und Nutzungshinweise direkt im
-> [GitHub-Repository](https://github.com/intel/llm-scaler) prüfen, da sich das Projekt aktiv
-> weiterentwickelt.
+`-tp` gibt die Zahl der GPUs für die Tensor-Parallelität an. Auf einer Doppel-GPU-Karte `-tp=2`
+setzen.
+
+Test vom Host aus:
+
+```bash
+curl http://localhost:8000/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{"model": "DeepSeek-R1-Distill-Qwen-7B",
+       "messages": [{"role": "user", "content": "Hallo"}],
+       "max_tokens": 64}'
+```
+
+> Die Startoptionen ändern sich von Version zu Version. Vor dem Wechsel auf ein neues Image das
+> [vLLM-README von llm-scaler](https://github.com/intel/llm-scaler/blob/main/vllm/README.md) lesen.

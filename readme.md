@@ -18,6 +18,7 @@ Dieses Repository enthält Skripte und Anleitungen zur vollständigen Einrichtun
 | [`oneapi/neo.sh`](oneapi/neo.sh) | [oneapi/openapi.md](oneapi/openapi.md) | Intel Compute-Runtime (NEO) manuell von GitHub installieren – für neuere Versionen als im Repo verfügbar |
 | [`nvtop/nvtop.sh`](nvtop/nvtop.sh) | [nvtop/nvtop.md](nvtop/nvtop.md) | `nvtop` aus dem Quellcode bauen mit Intel-GPU-Unterstützung |
 | [`steam/steam.sh`](steam/steam.sh) | [steam/steam.md](steam/steam.md) | Steam via Flatpak installieren mit eigenem Spieleverzeichnis unter `/data/steam` |
+| – | [unsloth/fix-unsloth-studio.md](unsloth/fix-unsloth-studio.md) | Unsloth Studio auf der B60 statt auf der CPU rechnen lassen: Level-Zero-Loader `libze1` nachinstallieren und die XPU-Variante von PyTorch einspielen |
 
 ## Was die Anleitungen abdecken
 
@@ -26,7 +27,8 @@ Dieses Repository enthält Skripte und Anleitungen zur vollständigen Einrichtun
 - **GPU-Monitoring** – `nvtop` und `intel_gpu_top` zur Echtzeitüberwachung der GPU-Auslastung
 - **Steam / Gaming** – Flatpak-Installation, Proton/Steam Play, Startoptionen für Intel Arc
 - **Verifikation** – `clinfo`, `sycl-ls`, `vainfo`, `glxinfo` zur Funktionsprüfung
-- **LLM-Inferenz** – Intel `llm-scaler` Framework für LLM-Ausführung auf der B60 via Level Zero/SYCL
+- **LLM-Inferenz** – vLLM-Container `intel/llm-scaler-vllm` von Intel mit OpenAI-kompatibler API
+- **Unsloth Studio** – Fix, wenn Studio die B60 nicht erkennt und auf der CPU rechnet
 
 ## Voraussetzungen
 

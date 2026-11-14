@@ -96,7 +96,7 @@ sudo chmod 644 /usr/share/keyrings/intel-graphics.gpg
 
 #### 2.3 Paketquelle für die GPU-Treiber wählen
 
-**Option A – Intel-Repository für resolute (sobald verfügbar):**
+**Option A: Intel-Repository für resolute, sobald Intel es anbietet**
 
 Ob Intel den Stack anbietet, zeigt der HTTP-Status dieser Datei. Liefert der Aufruf `200`, ist der Stack verfügbar:
 
@@ -111,7 +111,7 @@ echo "deb [arch=amd64,i386 signed-by=/usr/share/keyrings/intel-graphics.gpg] \
   sudo tee /etc/apt/sources.list.d/intel-gpu-resolute.list
 ```
 
-**Option B – Pakete aus dem Ubuntu-Archiv (Standard, solange es kein Intel-Repository gibt):**
+**Option B: Pakete aus dem Ubuntu-Archiv, Standard ohne Intel-Repository**
 
 Hier bindest du kein zusätzliches Repository ein und überspringst Abschnitt 2.2. Die Pakete aus Abschnitt 2.5
 kommen dann aus `universe` und `multiverse`. Prüfe vorher, ob beide Komponenten aktiv sind:

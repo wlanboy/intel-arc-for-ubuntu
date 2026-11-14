@@ -15,6 +15,7 @@ Dieses Repository enthält Skripte und Anleitungen zur vollständigen Einrichtun
 | Skript | Anleitung | Funktion |
 |--------|-----------|----------|
 | [`drivers/drivers.sh`](drivers/drivers.sh) | siehe Ubuntu-Versionen oben | Treiber installieren, auf 24.04 aus dem Intel GPU-Repository (Noble/unified Stack), auf 26.04 aus dem Ubuntu-Archiv |
+| [`drivers/verify.sh`](drivers/verify.sh) | Abschnitt 6 der Anleitungen | Prüft die Installation: Kernel-Treiber `xe`, Gruppen, OpenCL, Level Zero, VA-API und optional PyTorch-XPU, mit OK/FEHLT pro Stufe |
 | [`oneapi/neo.sh`](oneapi/neo.sh) | [oneapi/openapi.md](oneapi/openapi.md) | Intel Compute-Runtime (NEO) manuell von GitHub installieren – für neuere Versionen als im Repo verfügbar |
 | [`nvtop/nvtop.sh`](nvtop/nvtop.sh) | [nvtop/nvtop.md](nvtop/nvtop.md) | `nvtop` aus dem Quellcode bauen mit Intel-GPU-Unterstützung |
 | [`steam/steam.sh`](steam/steam.sh) | [steam/steam.md](steam/steam.md) | Steam via Flatpak installieren mit eigenem Spieleverzeichnis unter `/data/steam` |

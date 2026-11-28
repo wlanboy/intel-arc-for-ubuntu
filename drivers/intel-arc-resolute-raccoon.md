@@ -215,7 +215,7 @@ sudo reboot
 
 Falls die Repository-Version veraltet ist oder Probleme auftreten, kann die Intel Compute-Runtime
 direkt von GitHub installiert werden. Das Script [`neo.sh`](../oneapi/neo.sh) enthält die entsprechenden
-Befehle. Ausführliche Beschreibung: [oneapi/openapi.md](../oneapi/openapi.md).
+Befehle. Ausführliche Beschreibung: [oneapi/oneapi.md](../oneapi/oneapi.md).
 
 > **Wann nötig?** Bei neuen GPU-Generationen wie Battlemage dauert es oft, bis die Repository-Pakete
 > aktuell sind. Manuelle Installation bietet immer die neueste Version.

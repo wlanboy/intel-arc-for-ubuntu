@@ -204,17 +204,17 @@ mkdir neo && cd neo
 Intel Graphics Compiler (IGC):
 
 ```bash
-wget https://github.com/intel/intel-graphics-compiler/releases/download/v2.28.4/intel-igc-core-2_2.28.4+20760_amd64.deb
-wget https://github.com/intel/intel-graphics-compiler/releases/download/v2.28.4/intel-igc-opencl-2_2.28.4+20760_amd64.deb
+wget https://github.com/intel/intel-graphics-compiler/releases/download/v2.43.9/intel-igc-core-2_2.43.9+23453_amd64.deb
+wget https://github.com/intel/intel-graphics-compiler/releases/download/v2.43.9/intel-igc-opencl-2_2.43.9+23453_amd64.deb
 ```
 
 Intel Compute-Runtime (NEO):
 
 ```bash
-wget https://github.com/intel/compute-runtime/releases/download/26.05.37020.3/intel-ocloc_26.05.37020.3-0_amd64.deb
-wget https://github.com/intel/compute-runtime/releases/download/26.05.37020.3/intel-opencl-icd_26.05.37020.3-0_amd64.deb
-wget https://github.com/intel/compute-runtime/releases/download/26.05.37020.3/libigdgmm12_22.9.0_amd64.deb
-wget https://github.com/intel/compute-runtime/releases/download/26.05.37020.3/libze-intel-gpu1_26.05.37020.3-0_amd64.deb
+wget https://github.com/intel/compute-runtime/releases/download/26.44.40734.8/intel-ocloc_26.44.40734.8-0_amd64.deb
+wget https://github.com/intel/compute-runtime/releases/download/26.44.40734.8/intel-opencl-icd_26.44.40734.8-0_amd64.deb
+wget https://github.com/intel/compute-runtime/releases/download/26.44.40734.8/libigdgmm12_22.10.2_amd64.deb
+wget https://github.com/intel/compute-runtime/releases/download/26.44.40734.8/libze-intel-gpu1_26.44.40734.8-0_amd64.deb
 ```
 
 > Aktuelle Versionen immer auf den GitHub-Release-Seiten prüfen:
@@ -482,11 +482,11 @@ Abschnitt 2.4 ist dafür nicht nötig.
 ### Image laden
 
 Intel rät vom Tag `latest` ab. Die aktuelle Version steht in der
-[Release-Liste](https://github.com/intel/llm-scaler/blob/main/Releases.md), im November 2026 ist
-das `0.26.0-b2`.
+[Release-Liste](https://github.com/intel/llm-scaler/blob/main/Releases.md), im Dezember 2026 ist
+das stabile Release `1.5`. Es entspricht funktional dem Beta-Image `0.26.0-b2`.
 
 ```bash
-LLM_SCALER_VERSION=0.26.0-b2
+LLM_SCALER_VERSION=1.5
 docker pull intel/llm-scaler-vllm:${LLM_SCALER_VERSION}
 ```
 

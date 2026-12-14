@@ -58,8 +58,9 @@ Das Script [`drivers.sh`](drivers.sh) installiert alle notwendigen Treiber- und 
 > `libigdgmm12` und `intel-media-va-driver-non-free` selbst mit (`universe`/`multiverse`). Ein
 > Intel-GPU-Repository ist dafür nicht nötig. `drivers.sh` bindet das Intel-Repository nur ein, wenn
 > Intel einen eigenen Stack für `resolute` anbietet. Das Repository für 24.04 (`noble`) wird auf
-> 26.04 nicht verwendet, weil apt sonst Pakete beider Releases mischt. Stand November 2026 gibt es
-> kein Intel-Repository für `resolute`.
+> 26.04 nicht verwendet, weil apt sonst Pakete beider Releases mischt. Stand Dezember 2026 gibt es
+> kein Intel-Repository für `resolute`, wohl aber die Kobuk-PPA mit neueren Paketen (Abschnitt 2.3,
+> Option C).
 
 ### Schritte im Detail
 
@@ -126,6 +127,22 @@ Zeigt einer der Einträge keinen Installationskandidaten, aktiviere die fehlende
 sudo add-apt-repository universe
 sudo add-apt-repository multiverse
 ```
+
+**Option C: Kobuk-PPA für einen neueren Paketstand**
+
+Die PPA `ppa:kobuk-team/intel-graphics`, die Intel für Client-GPUs empfiehlt, baut seit November 2026
+auch für `resolute`. Im Dezember 2026 liefert sie compute-runtime 26.40 und IGC 2.42, das Ubuntu-Archiv
+steht bei compute-runtime 26.05. Auch hier überspringst du Abschnitt 2.2 und bindest kein Intel-Repository
+parallel ein:
+
+```bash
+sudo rm -f /etc/apt/sources.list.d/intel-gpu-resolute.list
+sudo apt-get install -y software-properties-common
+sudo add-apt-repository -y ppa:kobuk-team/intel-graphics
+```
+
+Die Paketliste aus Abschnitt 2.5 bleibt gleich. Treiber, Level Zero und Media-Treiber kommen dann aus der
+PPA, `clinfo`, `intel-gpu-tools` und `mesa-utils` aus dem Ubuntu-Archiv. `drivers.sh` bindet die PPA nicht ein.
 
 #### 2.4 OneAPI-Repository hinzufügen (optional)
 
@@ -233,17 +250,17 @@ mkdir neo && cd neo
 Intel Graphics Compiler (IGC):
 
 ```bash
-wget https://github.com/intel/intel-graphics-compiler/releases/download/v2.28.4/intel-igc-core-2_2.28.4+20760_amd64.deb
-wget https://github.com/intel/intel-graphics-compiler/releases/download/v2.28.4/intel-igc-opencl-2_2.28.4+20760_amd64.deb
+wget https://github.com/intel/intel-graphics-compiler/releases/download/v2.43.9/intel-igc-core-2_2.43.9+23453_amd64.deb
+wget https://github.com/intel/intel-graphics-compiler/releases/download/v2.43.9/intel-igc-opencl-2_2.43.9+23453_amd64.deb
 ```
 
 Intel Compute-Runtime (NEO):
 
 ```bash
-wget https://github.com/intel/compute-runtime/releases/download/26.05.37020.3/intel-ocloc_26.05.37020.3-0_amd64.deb
-wget https://github.com/intel/compute-runtime/releases/download/26.05.37020.3/intel-opencl-icd_26.05.37020.3-0_amd64.deb
-wget https://github.com/intel/compute-runtime/releases/download/26.05.37020.3/libigdgmm12_22.9.0_amd64.deb
-wget https://github.com/intel/compute-runtime/releases/download/26.05.37020.3/libze-intel-gpu1_26.05.37020.3-0_amd64.deb
+wget https://github.com/intel/compute-runtime/releases/download/26.44.40734.8/intel-ocloc_26.44.40734.8-0_amd64.deb
+wget https://github.com/intel/compute-runtime/releases/download/26.44.40734.8/intel-opencl-icd_26.44.40734.8-0_amd64.deb
+wget https://github.com/intel/compute-runtime/releases/download/26.44.40734.8/libigdgmm12_22.10.2_amd64.deb
+wget https://github.com/intel/compute-runtime/releases/download/26.44.40734.8/libze-intel-gpu1_26.44.40734.8-0_amd64.deb
 ```
 
 > Aktuelle Versionen immer auf den GitHub-Release-Seiten prüfen:
@@ -518,11 +535,11 @@ Abschnitt 2.4 ist dafür nicht nötig.
 ### Image laden
 
 Intel rät vom Tag `latest` ab. Die aktuelle Version steht in der
-[Release-Liste](https://github.com/intel/llm-scaler/blob/main/Releases.md), im November 2026 ist
-das `0.26.0-b2`.
+[Release-Liste](https://github.com/intel/llm-scaler/blob/main/Releases.md), im Dezember 2026 ist
+das stabile Release `1.5`. Es entspricht funktional dem Beta-Image `0.26.0-b2`.
 
 ```bash
-LLM_SCALER_VERSION=0.26.0-b2
+LLM_SCALER_VERSION=1.5
 docker pull intel/llm-scaler-vllm:${LLM_SCALER_VERSION}
 ```
 

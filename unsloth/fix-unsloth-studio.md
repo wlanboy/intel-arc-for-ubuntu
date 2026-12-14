@@ -86,7 +86,8 @@ Auch wenn `torch.xpu.is_available()` nach dem obigen Fix `True` liefert, kann de
 - Community-Workaround: die Zeile lokal durch `torch.xpu.get_device_properties(0).total_memory` ersetzen.
 - Danach tritt auf manchen Setups zusätzlich ein Triton-Fehler auf (`ImportError: cannot import name 'intel' from 'triton._C.libtriton'`) — meist eine falsch/inkompatibel installierte Intel-XPU-Triton-Version, betrifft primär Windows-Installationen.
 - Ein Intel-Maintainer (`@leizhenyuan`) verweist als Zwischenlösung auf PR [#3168](https://github.com/unslothai/unsloth/pull/3168) (`pip install -e .[intel-gpu-torch290]`). Dort trat zuletzt aber ein neuer Bug auf: `verify_fp8_support_if_applicable()` ruft fälschlich `torch.cuda.get_device_capability()` statt der XPU-Variante auf → `AssertionError: Torch not compiled with CUDA enabled`.
-- Stand des Issues (20.11.2025): noch offen, kein offizieller Fix gemerged. Bei akuten Problemen empfiehlt der Maintainer, auf eine ältere Unsloth-Release-Version zurückzugehen.
+- Stand des Issues: am 9.9.2026 als behoben geschlossen. Unsloth fragt den XPU-Speicher beim Import nicht mehr ab, sondern liest die Geräteeigenschaften erst nach einer `is_available`-Prüfung. Update mit `uv pip install --upgrade unsloth unsloth_zoo --force-reinstall --no-cache-dir`.
+- Offen bleibt laut Maintainer ein ungeschützter Aufruf im Fused-Loss-Pfad, der erst beim Training auffallen kann. Tritt dort ein Fehler auf, das Issue wieder öffnen.
 
 Relevant für dieses Setup, sobald tatsächlich mit Unsloth trainiert/inferiert wird (nicht nur Studio-GPU-Erkennung) — falls nach dem Fix aus diesem Dokument beim ersten Training ein Fehler rund um `mem_get_info` oder Triton auftaucht, ist das der bekannte Zusammenhang.
 

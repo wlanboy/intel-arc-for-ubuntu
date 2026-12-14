@@ -4,17 +4,17 @@
 set -euo pipefail
 
 # --- Versionen (bei einem neuen Release hier anpassen) ---------------------------------
-NEO_VERSION=26.05.37020.3
-GMM_VERSION=22.9.0
-IGC_VERSION=2.28.4
-IGC_BUILD=20760
-# Die Prüfsummendatei heißt nach der Kalenderwoche im Release-Namen (26.05 -> ww05.sum).
+NEO_VERSION=26.44.40734.8
+GMM_VERSION=22.10.2
+IGC_VERSION=2.43.9
+IGC_BUILD=23453
+# Die Prüfsummendatei heißt nach der Kalenderwoche im Release-Namen (26.44 -> ww44.sum).
 NEO_SUMFILE="ww$(cut -d. -f2 <<<"$NEO_VERSION").sum"
 
 # Das IGC-Release enthält keine Prüfsummendatei. Die Werte stammen aus den Asset-Digests
 # von GitHub (Release-Seite oder: gh api repos/intel/intel-graphics-compiler/releases/tags/v<VERSION>).
-IGC_CORE_SHA256=3eea502b74ca57d6050e259838a91f5384805b5bb73c9fcecc055c6f8d32389f
-IGC_OPENCL_SHA256=9fae8175c95def354534e6d322dd1b2661eb92dec96916f50ee1f5d31c7a4f65
+IGC_CORE_SHA256=552916f771d8ec69a04e88f7c5a760f29c9cb2302dbf721ebde2144eae94817f
+IGC_OPENCL_SHA256=aec09bf2e1f30f6bfb79597a42b3f7d9935c5835c5cfbf863f28ceff48fc88d6
 # ---------------------------------------------------------------------------------------
 
 NEO_URL="https://github.com/intel/compute-runtime/releases/download/${NEO_VERSION}"
